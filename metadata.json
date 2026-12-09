@@ -1,0 +1,6 @@
+{
+  "name": "دوره تعاملی PINN — از مبانی تا نیشکر خوزستان",
+  "description": "دوره جامع و تعاملی شبکه‌های عصبی فیزیک‌مبنا (PINN) با شهود ساده، کالبدشکافی فرمول‌ها، آزمایشگاه‌های شبیه‌سازی زنده و کاربرد تخصصی در سنجش از دور و نیشکر خوزستان.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
