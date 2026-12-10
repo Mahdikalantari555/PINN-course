@@ -1,6 +1,7 @@
-import { Chapter } from './types';
+import { Chapter, ChapterTrack } from './types';
+import { EXTENDED_CHAPTERS } from './extendedChapters';
 
-export const CHAPTERS: Chapter[] = [
+const BASE_CHAPTERS: Chapter[] = [
   // ==================== CHAPTER 1 ====================
   {
     id: 1,
@@ -552,4 +553,17 @@ def pissm_sugarcane_step(B, agdd, temp_c, ks_water, m_salinity,
     ],
     quizIds: ['q7-1', 'q7-2'],
   },
+];
+
+function defaultTrackForChapter(id: number): ChapterTrack {
+  if (id <= 4) return 'pinn_core';
+  return 'khuzestan_thesis';
+}
+
+export const CHAPTERS: Chapter[] = [
+  ...BASE_CHAPTERS.map((ch) => ({
+    ...ch,
+    track: ch.track ?? defaultTrackForChapter(ch.id),
+  })),
+  ...EXTENDED_CHAPTERS,
 ];

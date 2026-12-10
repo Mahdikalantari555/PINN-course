@@ -3,7 +3,7 @@ import { ArrowLeft, CheckCircle2, FlaskConical, BookOpen } from 'lucide-react';
 import { CHAPTERS } from '../data/chapters';
 import { PAPER_LIBRARY } from '../data/papers';
 import { QUIZ_QUESTIONS } from '../data/quizzes';
-import { AppView, CourseProgress, LabId } from '../data/types';
+import { AppView, ChapterTrack, CourseProgress, LabId } from '../data/types';
 import heroPinnImg from '../assets/images/hero_pinn_synthesis_1796834497471.jpg';
 import khuzestanSensingImg from '../assets/images/khuzestan_sugarcane_sensing_1796834505357.jpg';
 
@@ -14,15 +14,27 @@ interface HomeViewProps {
   onOpenLab: (labId: LabId) => void;
 }
 
+const TRACK_FILTERS: { id: 'all' | ChapterTrack; label: string }[] = [
+  { id: 'all', label: 'همه ۲۲ فصل' },
+  { id: 'pinn_core', label: 'مبانی و پاتولوژی PINN' },
+  { id: 'physics_obs', label: 'فیزیک پایه، رشد و مشاهده' },
+  { id: 'dynamics_da', label: 'حل‌گر، زمان‌پیوسته و جذب داده' },
+  { id: 'ssl_uncertainty', label: 'ابر مقاوم، SSL و عدم‌قطعیت' },
+  { id: 'khuzestan_thesis', label: 'خوزستان، پژوهش و ابزارها' },
+];
+
 export function HomeView({ progress, onOpenChapter, onNavigate, onOpenLab }: HomeViewProps) {
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [khuzImgFailed, setKhuzImgFailed] = useState(false);
+  const [activeTrack, setActiveTrack] = useState<'all' | ChapterTrack>('all');
 
   const completedCount = progress.completedChapterIds.length;
   const completionPct = Math.round((completedCount / CHAPTERS.length) * 100);
   const correctQuizCount = QUIZ_QUESTIONS.filter(
     (q) => progress.quizAnswers[q.id] === q.correctIndex,
   ).length;
+  const visibleChapters =
+    activeTrack === 'all' ? CHAPTERS : CHAPTERS.filter((ch) => ch.track === activeTrack);
 
   return (
     <div className="space-y-14">
@@ -61,7 +73,7 @@ export function HomeView({ progress, onOpenChapter, onNavigate, onOpenLab }: Hom
               className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <FlaskConical className="w-4 h-4 text-[#1D4ED8]" />
-              <span>ورود به ۵ آزمایشگاه زنده</span>
+              <span>ورود به ۷ آزمایشگاه زنده</span>
             </button>
           </div>
         </div>
@@ -96,19 +108,19 @@ export function HomeView({ progress, onOpenChapter, onNavigate, onOpenLab }: Hom
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="text-xs text-slate-500">ساختار علمی دوره</div>
           <div className="mt-1.5 text-2xl font-bold tabular-nums text-slate-900">
-            ۷ فصل
+            {CHAPTERS.length} فصل
           </div>
           <div className="mt-1 text-xs text-slate-600">
-            تکمیل‌شده: <span dir="ltr" className="font-mono tabular-nums font-semibold text-[#1D4ED8] inline-block">{completionPct}%</span> ({completedCount} از ۷)
+            تکمیل‌شده: <span dir="ltr" className="font-mono tabular-nums font-semibold text-[#1D4ED8] inline-block">{completionPct}%</span> ({completedCount} از {CHAPTERS.length})
           </div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="text-xs text-slate-500">آزمایشگاه‌های محاسباتی زنده</div>
           <div className="mt-1.5 text-2xl font-bold tabular-nums text-slate-900">
-            ۵ آزمایشگاه
+            ۷ آزمایشگاه
           </div>
-          <div className="mt-1 text-xs text-slate-600">آموزش واقعی PINN + هم‌ارزی + نیشکر خوزستان</div>
+          <div className="mt-1 text-xs text-slate-600">PINN، سختی ODE، رادار WCM و نیشکر خوزستان</div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5">
@@ -116,7 +128,7 @@ export function HomeView({ progress, onOpenChapter, onNavigate, onOpenLab }: Hom
           <div className="mt-1.5 text-2xl font-bold tabular-nums text-slate-900">
             {PAPER_LIBRARY.length} مقاله
           </div>
-          <div className="mt-1 text-xs text-slate-600">PINN بنیادین · AgriPINN · مطالعات دکتر حمزه</div>
+          <div className="mt-1 text-xs text-slate-600">PINN · RTM · SSL · مطالعات دکتر حمزه</div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5">
@@ -128,21 +140,40 @@ export function HomeView({ progress, onOpenChapter, onNavigate, onOpenLab }: Hom
         </div>
       </section>
 
-      {/* 7-Chapter Roadmap */}
+      {/* 22-Chapter Roadmap with Track Filters */}
       <section aria-labelledby="roadmap-heading" className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="roadmap-heading" className="text-xl sm:text-2xl font-bold text-slate-900">
-              نقشه مسیر ۷ فصل دوره (از شهود پایه تا محدوده نیشکر خوزستان)
+              نقشه مسیر {CHAPTERS.length} فصل دوره (از شهود پایه و مدل‌های فیزیکی تا SSL و نیشکر خوزستان)
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              هر فصل شامل شهود ساده، کالبدشکافی کلیک‌پذیر فرمول‌ها، نخ پیوند با مزارع خوزستان، آزمایشگاه زنده و آزمون دفاع است.
+              هر فصل شامل شهود ساده، کالبدشکافی کلیک‌پذیر فرمول‌ها، جداول تطبیقی، پیوند خوزستان، مثال PyTorch و آزمون دفاع است.
             </p>
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="فیلتر مسیرهای آموزشی">
+          {TRACK_FILTERS.map((tf) => (
+            <button
+              key={tf.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTrack === tf.id}
+              onClick={() => setActiveTrack(tf.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
+                activeTrack === tf.id
+                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              {tf.label}
+            </button>
+          ))}
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {CHAPTERS.map((ch) => {
+          {visibleChapters.map((ch) => {
             const isDone = progress.completedChapterIds.includes(ch.id);
             const chCorrect = ch.quizIds.filter(
               (qid) =>

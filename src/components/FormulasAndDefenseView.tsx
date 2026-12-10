@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { CHAPTERS } from '../data/chapters';
 import { INTERACTIVE_EQUATIONS } from '../data/equations';
 import { QUIZ_QUESTIONS } from '../data/quizzes';
+import { ChapterTrack } from '../data/types';
 import { InteractiveEquationCard } from './InteractiveEquationCard';
 import { QuizSection } from './QuizSection';
 
@@ -9,17 +11,31 @@ interface FormulasAndDefenseViewProps {
   onSelectAnswer: (questionId: string, optionIndex: number) => void;
 }
 
+type EquationFilter = 'all' | ChapterTrack;
+
+const EQ_TRACK_FILTERS: { id: EquationFilter; label: string }[] = [
+  { id: 'all', label: 'همه معادلات' },
+  { id: 'pinn_core', label: 'مبانی و پاتولوژی PINN (فصول ۱–۴)' },
+  { id: 'physics_obs', label: 'مدل‌های پایه، رشد و مشاهده (فصول ۸–۱۱)' },
+  { id: 'dynamics_da', label: 'حل‌گر، زمان‌پیوسته، جذب داده و پرش (فصول ۱۲–۱۵)' },
+  { id: 'ssl_uncertainty', label: 'ابر مقاوم، SSL، انکودر و کانفورمال (فصول ۱۶–۱۹)' },
+  { id: 'khuzestan_thesis', label: 'پژوهش، خوزستان، مقیاس و ابزارها (فصول ۵–۷ و ۲۰–۲۲)' },
+];
+
 export function FormulasAndDefenseView({
   quizAnswers,
   onSelectAnswer,
 }: FormulasAndDefenseViewProps) {
   const [subTab, setSubTab] = useState<'formulas' | 'defense'>('formulas');
-  const [chapterFilter, setChapterFilter] = useState<number>(0);
+  const [trackFilter, setTrackFilter] = useState<EquationFilter>('all');
 
   const visibleEquations =
-    chapterFilter === 0
+    trackFilter === 'all'
       ? INTERACTIVE_EQUATIONS
-      : INTERACTIVE_EQUATIONS.filter((eq) => eq.chapterId === chapterFilter);
+      : INTERACTIVE_EQUATIONS.filter((eq) => {
+          const ch = CHAPTERS.find((c) => c.id === eq.chapterId);
+          return ch?.track === trackFilter;
+        });
 
   return (
     <div className="space-y-6">
@@ -29,7 +45,7 @@ export function FormulasAndDefenseView({
             مرجع کالبدشکافی فرمول‌ها و بانک آزمون آمادگی دفاع
           </h1>
           <p className="mt-2 text-sm text-slate-600 max-w-2xl leading-7">
-            تمامی معادلات کلیدی دوره با نمادهای کلیک‌پذیر و همچنین مجموعه کامل {QUIZ_QUESTIONS.length} پرسش مفهومی-پژوهشی برای تمرین جلسه دفاع پایان‌نامه.
+            تمامی {INTERACTIVE_EQUATIONS.length} معادله کلیدی دوره با نمادهای کلیک‌پذیر و همچنین مجموعه کامل {QUIZ_QUESTIONS.length} پرسش مفهومی-پژوهشی برای تمرین جلسه دفاع پایان‌نامه.
           </p>
         </div>
 
@@ -62,21 +78,13 @@ export function FormulasAndDefenseView({
       {subTab === 'formulas' ? (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-1.5">
-            {[
-              { id: 0, label: 'همه فصول' },
-              { id: 2, label: 'فصل ۲: مبانی PINN' },
-              { id: 3, label: 'فصل ۳: معکوس' },
-              { id: 4, label: 'فصل ۴: پاتولوژی و NTK' },
-              { id: 5, label: 'فصل ۵: AgriPINN و FAO-56' },
-              { id: 6, label: 'فصل ۶: CST و CUSUM' },
-              { id: 7, label: 'فصل ۷: PISSM خوزستان' },
-            ].map((f) => (
+            {EQ_TRACK_FILTERS.map((f) => (
               <button
                 key={f.id}
                 type="button"
-                onClick={() => setChapterFilter(f.id)}
+                onClick={() => setTrackFilter(f.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
-                  chapterFilter === f.id
+                  trackFilter === f.id
                     ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}

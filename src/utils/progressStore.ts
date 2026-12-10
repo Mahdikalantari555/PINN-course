@@ -26,7 +26,7 @@ export function loadProgress(): CourseProgress {
         ? parsed.bookmarkedPaperIds
         : DEFAULT_PROGRESS.bookmarkedPaperIds,
       lastChapterId:
-        typeof parsed.lastChapterId === 'number' && parsed.lastChapterId >= 1 && parsed.lastChapterId <= 7
+        typeof parsed.lastChapterId === 'number' && parsed.lastChapterId >= 1 && parsed.lastChapterId <= 22
           ? parsed.lastChapterId
           : 1,
     };

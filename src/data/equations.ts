@@ -1,6 +1,7 @@
 import { InteractiveEquation } from './types';
+import { EXTENDED_EQUATIONS } from './extendedEquations';
 
-export const INTERACTIVE_EQUATIONS: InteractiveEquation[] = [
+const BASE_EQUATIONS: InteractiveEquation[] = [
   {
     id: 'eq_pinn_total_loss',
     chapterId: 2,
@@ -505,4 +506,9 @@ export const INTERACTIVE_EQUATIONS: InteractiveEquation[] = [
       },
     ],
   },
+];
+
+export const INTERACTIVE_EQUATIONS: InteractiveEquation[] = [
+  ...BASE_EQUATIONS,
+  ...EXTENDED_EQUATIONS,
 ];

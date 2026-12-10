@@ -5,7 +5,16 @@ export type LabId =
   | 'inverse-pinn'
   | 'failure-modes'
   | 'equifinality-trap'
-  | 'khuzestan-sugarcane';
+  | 'khuzestan-sugarcane'
+  | 'solvers-stiffness'
+  | 'obs-assim-uncertainty';
+
+export type ChapterTrack =
+  | 'pinn_core'
+  | 'physics_obs'
+  | 'dynamics_da'
+  | 'ssl_uncertainty'
+  | 'khuzestan_thesis';
 
 export interface EquationSymbol {
   id: string;
@@ -31,6 +40,8 @@ export type PaperCategory =
   | 'foundational'
   | 'pathology'
   | 'agri_hybrid'
+  | 'physics_obs'
+  | 'dynamics_ssl'
   | 'khuzestan_hamzeh';
 
 export interface PaperRecord {
@@ -42,7 +53,14 @@ export interface PaperRecord {
   venue: string;
   identifier: string;
   category: PaperCategory;
-  originTag: 'مرجع بنیادین PINN' | 'ریپوی PINN شما' | 'مطالعه استاد راهنما (دکتر حمزه)' | 'منطقه نیشکر خوزستان' | 'ریپوی thesis_research شما';
+  originTag:
+    | 'مرجع بنیادین PINN'
+    | 'ریپوی PINN شما'
+    | 'مطالعه استاد راهنما (دکتر حمزه)'
+    | 'منطقه نیشکر خوزستان'
+    | 'ریپوی thesis_research شما'
+    | 'مرجع کلاسیک فیزیک و مشاهده'
+    | 'مرجع مدرن ODE، جذب داده و SSL';
   paradigm: string;
   cropOrDomain: string;
   labelNeed: string;
@@ -89,6 +107,7 @@ export interface Chapter {
   id: number;
   slug: string;
   numberLabel: string;
+  track?: ChapterTrack;
   titleFa: string;
   titleEn: string;
   readMinutes: number;

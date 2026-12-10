@@ -1,6 +1,7 @@
 import { QuizQuestion } from './types';
+import { EXTENDED_QUIZZES } from './extendedQuizzes';
 
-export const QUIZ_QUESTIONS: QuizQuestion[] = [
+const BASE_QUIZZES: QuizQuestion[] = [
   // Chapter 1
   {
     id: 'q1-1',
@@ -252,4 +253,9 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     defenseTipFa:
       'استناد به اعداد دقیق همین منطقه (امیرکبیر) در کنار مطالعات دکتر حمزه (2013/2016/2017/2023) نشان‌دهنده اشراف کامل شما به بوم‌شناسی منطقه پژوهش است.',
   },
+];
+
+export const QUIZ_QUESTIONS: QuizQuestion[] = [
+  ...BASE_QUIZZES,
+  ...EXTENDED_QUIZZES,
 ];

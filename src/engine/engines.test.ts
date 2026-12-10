@@ -129,3 +129,43 @@ test('Khuzestan sugarcane engine: physical bounds 0 <= ETa <= ETx, salinity & ra
   assert.ok(stressed.metrics.estimatedYieldTonHa < healthy.metrics.estimatedYieldTonHa);
   assert.ok(stressed.metrics.meanJulySepCwsi > healthy.metrics.meanJulySepCwsi);
 });
+
+import {
+  simulateStiffOdeSolvers,
+  waterCloudModelDb,
+  simulateMultiSensorAssimilation,
+} from './advancedSitsEngine';
+
+test('Stiff ODE engine: explicit Euler destabilizes above h*lambda > 2 while Implicit remains stable and Adjoint stays O(1) memory', () => {
+  const stiff = simulateStiffOdeSolvers({
+    stiffnessLambda: 22,
+    stepSizeH: 0.14, // h * lambda = 3.08 > 2.0 (Euler unstable) and > 2.78 (RK4 unstable)
+    horizonT: 2.0,
+    latentWidth: 96,
+  });
+
+  assert.equal(stiff.eulerStable, false);
+  assert.equal(stiff.rk4Stable, false);
+  assert.equal(stiff.implicitStable, true);
+  assert.ok(stiff.implicitRmse < stiff.eulerRmse);
+  assert.ok(stiff.adjointMemoryMb < stiff.bpttMemoryMb);
+});
+
+test('Multi-sensor assimilation engine: WCM rises with LAI, robust cloud likelihood beats Gaussian EnKF, and Conformal cuts false alarms', () => {
+  const sigmaLowLai = waterCloudModelDb({ lai: 0.6, soilMoistureNorm: 0.4, incidenceAngleDeg: 38 });
+  const sigmaHighLai = waterCloudModelDb({ lai: 4.5, soilMoistureNorm: 0.4, incidenceAngleDeg: 38 });
+  assert.ok(sigmaHighLai > sigmaLowLai, 'WCM backscatter must increase with higher vegetation water content / LAI');
+
+  const sim = simulateMultiSensorAssimilation({
+    cloudRate: 0.45,
+    cloudBiasSeverity: 2.4,
+    sarWeight: 0.85,
+    alphaMiscoverage: 0.1,
+    harvestDay: 72,
+  });
+
+  assert.ok(sim.robustRmse < sim.gaussianRmse, `Expected robust Student-t/Huber EnKF (${sim.robustRmse}) < Gaussian EnKF (${sim.gaussianRmse})`);
+  assert.ok(sim.conformalCoveragePct >= 80, `Expected high conformal empirical coverage, got ${sim.conformalCoveragePct}%`);
+  assert.ok(sim.falseAlarmCountConformal <= sim.falseAlarmCountGaussian);
+});
+

@@ -13,6 +13,8 @@ const CATEGORY_TABS: { id: 'all' | 'bookmarked' | PaperCategory; label: string }
   { id: 'all', label: 'همه منابع' },
   { id: 'khuzestan_hamzeh', label: 'دکتر حمزه و خوزستان' },
   { id: 'agri_hybrid', label: 'AgriPINN و کشاورزی هیبرید' },
+  { id: 'physics_obs', label: 'مدل‌های فیزیکی و مشاهده' },
+  { id: 'dynamics_ssl', label: 'حل‌گر، جذب داده و SSL' },
   { id: 'foundational', label: 'بنیادین PINN' },
   { id: 'pathology', label: 'پاتولوژی و آموزش' },
   { id: 'bookmarked', label: 'نشان‌شده‌ها' },

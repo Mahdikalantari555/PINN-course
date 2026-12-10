@@ -1,6 +1,7 @@
 import { PaperRecord } from './types';
+import { EXTENDED_PAPERS } from './extendedPapers';
 
-export const PAPER_LIBRARY: PaperRecord[] = [
+const BASE_PAPERS: PaperRecord[] = [
   // ================= FOUNDATIONAL PINN =================
   {
     id: 'raissi-2019',
@@ -560,4 +561,9 @@ export const PAPER_LIBRARY: PaperRecord[] = [
     khuzestanRelevanceFa:
       'مهم‌ترین سند کمّی توجیه مسئله پایان‌نامه شما: آب و شوری روی هم نزدیک ۶۸٪ واریانس عملکرد امیرکبیر را می‌سازند و اثر هم‌افزایی مخرب دارند — پس هر مدل رشد نیشکر خوزستان باید هر دو را جداگانه و با تعامل ببیند.',
   },
+];
+
+export const PAPER_LIBRARY: PaperRecord[] = [
+  ...BASE_PAPERS,
+  ...EXTENDED_PAPERS,
 ];

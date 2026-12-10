@@ -14,13 +14,15 @@ import { CHAPTERS } from '../data/chapters';
 import { INTERACTIVE_EQUATIONS } from '../data/equations';
 import { PAPER_LIBRARY } from '../data/papers';
 import { QUIZ_QUESTIONS } from '../data/quizzes';
-import { CourseProgress, LabId } from '../data/types';
+import { ChapterTrack, CourseProgress, LabId } from '../data/types';
 import { InteractiveEquationCard } from './InteractiveEquationCard';
 import { QuizSection } from './QuizSection';
 import { PinnTrainingLab } from './labs/PinnTrainingLab';
 import { FailureModesLab } from './labs/FailureModesLab';
 import { EquifinalityLab } from './labs/EquifinalityLab';
 import { KhuzestanSugarcaneLab } from './labs/KhuzestanSugarcaneLab';
+import { SolversAndAssimLab } from './labs/SolversAndAssimLab';
+import { CloudAndConformalLab } from './labs/CloudAndConformalLab';
 import khuzestanSensingImg from '../assets/images/khuzestan_sugarcane_sensing_1796834505357.jpg';
 
 interface ChapterViewProps {
@@ -31,6 +33,14 @@ interface ChapterViewProps {
   onAnswerQuiz: (questionId: string, optionIndex: number) => void;
   onOpenPapers: () => void;
 }
+
+const TRACK_LABELS: { id: ChapterTrack; title: string }[] = [
+  { id: 'pinn_core', title: 'بخش ۱: مبانی و پاتولوژی PINN' },
+  { id: 'physics_obs', title: 'بخش ۲: مدل‌های فیزیکی، رشد و مشاهده' },
+  { id: 'dynamics_da', title: 'بخش ۳: حل‌گر، زمان‌پیوسته، جذب داده و پرش' },
+  { id: 'ssl_uncertainty', title: 'بخش ۴: ابر مقاوم، SSL، انکودر و کانفورمال' },
+  { id: 'khuzestan_thesis', title: 'بخش ۵: نیشکر خوزستان، پژوهش و ابزارها' },
+];
 
 function renderEmbeddedLab(labId: LabId) {
   switch (labId) {
@@ -44,6 +54,10 @@ function renderEmbeddedLab(labId: LabId) {
       return <EquifinalityLab />;
     case 'khuzestan-sugarcane':
       return <KhuzestanSugarcaneLab />;
+    case 'solvers-stiffness':
+      return <SolversAndAssimLab />;
+    case 'obs-assim-uncertainty':
+      return <CloudAndConformalLab />;
   }
 }
 
@@ -93,39 +107,48 @@ export function ChapterView({
         }`}
       >
         <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
-          <span className="text-xs font-bold text-slate-900">فهرست ۷ فصل دوره</span>
+          <span className="text-xs font-bold text-slate-900">فهرست {CHAPTERS.length} فصل دوره</span>
           <span className="text-[11px] tabular-nums text-slate-500">
             <span dir="ltr" className="font-mono inline-block">{progress.completedChapterIds.length}/{CHAPTERS.length}</span> تکمیل
           </span>
         </div>
 
-        <nav className="space-y-1">
-          {CHAPTERS.map((ch) => {
-            const active = ch.id === chapter.id;
-            const done = progress.completedChapterIds.includes(ch.id);
+        <nav className="space-y-3 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto pl-1">
+          {TRACK_LABELS.map((track) => {
+            const trackChapters = CHAPTERS.filter((c) => c.track === track.id);
+            if (trackChapters.length === 0) return null;
             return (
-              <button
-                key={ch.id}
-                type="button"
-                onClick={() => {
-                  onSelectChapter(ch.id);
-                  setCodeExpanded(false);
-                  setMobileTocOpen(false);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                aria-current={active ? 'page' : undefined}
-                className={`w-full text-right rounded-lg px-3 py-2.5 text-xs transition-colors flex items-start justify-between gap-2 cursor-pointer ${
-                  active
-                    ? 'bg-[#EFF6FF] text-[#1E3A8A] font-semibold'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                }`}
-              >
-                <span className="leading-5">
-                  <span className="font-mono text-[11px] opacity-75 ml-1.5">{ch.id}.</span>
-                  {ch.titleFa}
-                </span>
-                {done && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />}
-              </button>
+              <div key={track.id} className="space-y-1">
+                <div className="px-2 pt-1 text-[11px] font-bold text-slate-500">{track.title}</div>
+                {trackChapters.map((ch) => {
+                  const active = ch.id === chapter.id;
+                  const done = progress.completedChapterIds.includes(ch.id);
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectChapter(ch.id);
+                        setCodeExpanded(false);
+                        setMobileTocOpen(false);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      aria-current={active ? 'page' : undefined}
+                      className={`w-full text-right rounded-lg px-2.5 py-2 text-xs transition-colors flex items-start justify-between gap-2 cursor-pointer ${
+                        active
+                          ? 'bg-[#EFF6FF] text-[#1E3A8A] font-semibold'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <span className="leading-5">
+                        <span className="font-mono text-[11px] opacity-75 ml-1.5">{ch.id}.</span>
+                        {ch.titleFa}
+                      </span>
+                      {done && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />}
+                    </button>
+                  );
+                })}
+              </div>
             );
           })}
         </nav>
